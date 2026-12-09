@@ -17,6 +17,24 @@ Aplicación web en Python que clasifica señales sísmicas como **sismo** o **ru
 
 Cada ventana se prepara a 100 Hz con forma 6000 × 3. La aplicación no calcula magnitud ni ubicación de los eventos que detecta.
 
+## Capturas
+
+Portada con el monitoreo en tiempo real de la red de estaciones:
+
+![Portada y monitoreo en tiempo real](docs/01-portada.png)
+
+Pronóstico probabilístico por zona (cadena de Markov, a 1 y 7 días):
+
+![Pronóstico probabilístico por zonas](docs/03-pronostico-markov.png)
+
+Mapa del Perú con las zonas latitudinales y la probabilidad de actividad ALTA:
+
+![Mapa probabilístico por zonas](docs/02-mapa-pronostico.png)
+
+Visor de ondas en vivo de una estación Raspberry Shake (contenido del proveedor):
+
+![Ondas en vivo](docs/04-ondas-en-vivo.png)
+
 ## Fuentes de datos y atribución
 
 - **Instituto Geofísico del Perú (IGP):** catálogo de sismos reportados y registros de estaciones en formato `.txt`. Servicio de consulta: <https://ide.igp.gob.pe>.
