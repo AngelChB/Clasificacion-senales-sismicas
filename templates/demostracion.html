@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demostración histórica | SISMIC</title>
+{% include "_assets.html" %}
+</head>
+<body>
+{% set pagina = 'demo' %}{% include "_nav.html" %}
+<main class="main-content"><div class="page-wrap">
+<header class="page-head"><h1>Demostración con sismos de Perú</h1><p>Solo se incluyen eventos cuya localidad publicada por USGS identifica Perú. Ejecuta los modelos actuales sobre señales reales almacenadas. El catálogo sirve como referencia; sus coordenadas y magnitud no se proporcionan a las redes.</p></header>
+<div class="steps" aria-label="Pasos de la demostración"><span>Detección confirmada con 3 ventanas</span><span>Llegadas P y S</span></div>
+<section class="panel">
+<div class="control"><div><label for="evento">Sismo de Perú · Catálogo USGS</label>
+<select id="evento" {% if not eventos %}disabled{% endif %}>
+{% for e in eventos %}<option value="{{ e.event_id }}">{{ e.origin_time[:10] }} · M {{ e.magnitud }} · {{ e.lugar }} · {{ e.event_id }}</option>{% endfor %}
+</select></div><button id="iniciar" class="btn-ui" {% if not eventos %}disabled{% endif %}>Ejecutar demostración</button></div>
+<p><small>Se reproduce un fragmento histórico con ventanas de 60 s y avance de 5 s, acelerado para la exposición. La disponibilidad depende de las señales guardadas. El monitor en vivo sigue funcionando.</small></p>
+{% if not eventos %}<p>No hay eventos con señales históricas almacenadas.</p>{% endif %}
+<p id="estado" role="status" aria-live="polite">Elige un evento para comenzar.</p>
+</section>
+<section id="resultado" hidden>
+<div class="panel"><small>Referencia del catálogo</small><div id="referencia" class="metric"></div><div id="origen"></div></div>
+<h2>Resultado por estación</h2>
+<p class="legend">La confirmación en el fragmento requiere tres ventanas consecutivas con valor ≥ 0.50. Por sí sola no verifica que la señal corresponda al evento del catálogo. Los avisos de cada estación se agrupan durante tres minutos desde la primera confirmación. Puedes desplegar sus horas UTC.</p>
+<div class="table-wrap"><table class="tabla-datos"><thead><tr><th>Estación</th><th>Detección</th><th>Avisos</th><th>Máx. prob.</th><th>P / S</th><th>Resultado</th></tr></thead><tbody id="estaciones"></tbody></table></div>
+<h2>Recorrido del detector</h2><p class="legend">Eje horizontal: segundos desde el origen del catálogo. Eje vertical: salida del detector de 0 a 1. La línea ámbar punteada marca el umbral 0.50.</p><div id="graficos"></div>
+<div id="senal-panel" hidden><h2>Señal utilizada por el picker</h2><p class="legend">Tres componentes normalizadas solo para esta gráfica. P se marca en verde y S en ámbar; los tiempos son relativos al inicio de la ventana.</p><div id="senales"></div></div>
+</section>
+<p class="panel-note">Esta demostración explica el procesamiento de casos concretos. No sustituye una evaluación independiente. Los resultados se guardan separados del historial en vivo.</p>
+</div></main>
+{% include "_footer.html" %}
+<script>// Comportamiento de la página
+const NOMBRES_ESTACIONES = {{ nombres_estaciones|tojson }};
+const nombreEstacion = id => NOMBRES_ESTACIONES[id] ? NOMBRES_ESTACIONES[id]+' ('+id+')' : id;
+
+const boton=document.getElementById('iniciar'), estado=document.getElementById('estado');
+let timer=null;
+const fmt=(v,n=2)=>v==null?'—':Number(v).toFixed(n);
+function texto(id,t){document.getElementById(id).textContent=t;}
+function trazar(contenedor,titulo,series,umbral,picks){
+ const bloque=document.createElement('div'), etiqueta=document.createElement('p'), c=document.createElement('canvas');
+ etiqueta.textContent=titulo; bloque.append(etiqueta,c);contenedor.append(bloque);
+ c.setAttribute('role','img');c.setAttribute('aria-label',titulo);
+ const ancho=Math.max(320,contenedor.clientWidth||900), alto=230, ratio=devicePixelRatio||1;
+ c.width=ancho*ratio;c.height=alto*ratio;const g=c.getContext('2d');g.scale(ratio,ratio);
+ let puntos=series.flatMap(s=>s.puntos);if(!puntos.length)return;
+ const x0=Math.min(...puntos.map(p=>p[0])),x1=Math.max(...puntos.map(p=>p[0]));
+ const y0=umbral!=null?0:-5,y1=umbral!=null?1:5;
+ const x=v=>42+(v-x0)/(x1-x0||1)*(ancho-62),y=v=>alto-30-(Math.max(y0,Math.min(y1,v))-y0)/(y1-y0)*(alto-50);
+ g.strokeStyle='#364857';g.beginPath();g.moveTo(42,20);g.lineTo(42,alto-30);g.lineTo(ancho-20,alto-30);g.stroke();
+ g.fillStyle='#a3b1be';g.font='12px IBM Plex Sans, system-ui';g.fillText(x0.toFixed(0)+' s',42,alto-9);g.fillText(x1.toFixed(0)+' s',ancho-65,alto-9);g.fillText(String(y1),10,25);g.fillText(String(y0),10,alto-28);
+ if(umbral!=null){g.strokeStyle='#e0b04f';g.setLineDash([6,4]);g.beginPath();g.moveTo(42,y(umbral));g.lineTo(ancho-20,y(umbral));g.stroke();g.setLineDash([]);}
+ series.forEach(s=>{g.strokeStyle=s.color;g.beginPath();s.puntos.forEach((p,i)=>i?g.lineTo(x(p[0]),y(p[1])):g.moveTo(x(p[0]),y(p[1])));g.stroke();});
+ (picks||[]).forEach(p=>{if(p.t==null)return;g.strokeStyle=p.color;g.beginPath();g.moveTo(x(p.t),20);g.lineTo(x(p.t),alto-30);g.stroke();g.fillStyle=p.color;g.fillText(p.nombre,x(p.t)+4,34);});
+}
+function render(d){
+ if(!d.evento)return;document.getElementById('resultado').hidden=false;
+ document.getElementById('evento').value=d.evento.event_id;
+ texto('referencia',(d.evento.lugar||'Perú')+' · M '+d.evento.magnitud+' · '+d.evento.event_id);
+ texto('origen','Origen UTC: '+d.evento.origin_time);
+ const filas=d.estaciones||[];
+ const tbody=document.getElementById('estaciones');tbody.replaceChildren();
+ filas.forEach(f=>{
+  const tr=document.createElement('tr');
+  const agregar=t=>{const td=document.createElement('td');td.textContent=t||'Procesando…';tr.append(td);};
+  agregar(nombreEstacion(f.estacion));
+  agregar(f.confirmado?'Confirmada 3/3':f.estado);
+  const avisos=document.createElement('td');
+  const grupos=f.grupos_avisos||[];
+  if(grupos.length){
+   const detalle=document.createElement('details'), resumen=document.createElement('summary');
+   const total=grupos.reduce((n,g)=>n+g.confirmaciones_utc.length,0);
+   resumen.textContent=grupos.length+' '+(grupos.length===1?'aviso':'avisos')+' · '+total+' confirm.';
+   detalle.append(resumen);
+   grupos.forEach((g,i)=>{
+    const grupo=document.createElement('p');
+    grupo.textContent='Aviso '+(i+1)+': '+g.confirmaciones_utc.join(' · ');
+    detalle.append(grupo);
+   });
+   avisos.append(detalle);
+  }else{avisos.textContent='—';}
+  tr.append(avisos);
+  agregar(f.ventanas?fmt(f.max_prob*100,1)+' %':'—');
+  agregar(f.picker_valido?fmt(f.p_segundos)+' / '+fmt(f.s_segundos)+' s':'No válidas');
+  agregar(f.detalle);
+  tbody.append(tr);
+ });
+ const graficos=document.getElementById('graficos');graficos.replaceChildren();
+ filas.filter(f=>f.curva&&f.curva.length).forEach(f=>trazar(graficos,nombreEstacion(f.estacion),[{color:'#6cb4e4',puntos:f.curva}],.5));
+ const senales=document.getElementById('senales');senales.replaceChildren();let hay=false;
+ filas.filter(f=>f.senal).forEach(f=>{hay=true;trazar(senales,nombreEstacion(f.estacion)+' · Inicio UTC: '+f.inicio_picker_utc,
+ ['#6cb4e4','#b79af0','#d9d3a0'].map((color,j)=>({color,puntos:f.senal.map((p,i)=>[i*.1,p[j]])})),null,
+ [{nombre:'P',t:f.picker_valido?f.p_segundos:null,color:'#5bbf9a'},{nombre:'S',t:f.picker_valido?f.s_segundos:null,color:'#e0b04f'}]);});
+ document.getElementById('senal-panel').hidden=!hay;
+}
+async function consultar(){
+ try{const r=await fetch('/api/demostracion',{cache:'no-store'});if(!r.ok)throw Error('No se pudo consultar el proceso.');const d=await r.json();
+ if(d.estado==='sin_iniciar')return;
+ estado.textContent=d.mensaje||d.estado;render(d);
+ const activo=d.estado==='ejecutando';boton.disabled=activo;document.getElementById('evento').disabled=activo;
+ if(activo)timer=setTimeout(consultar,1500);
+ }catch(e){estado.textContent=e.message+' Puedes volver a consultar recargando la página.';boton.disabled=false;document.getElementById('evento').disabled=false;}
+}
+boton.addEventListener('click',async()=>{
+ clearTimeout(timer);boton.disabled=true;estado.textContent='Iniciando demostración…';document.getElementById('resultado').hidden=true;
+ try{const r=await fetch('/api/demostracion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({evento:document.getElementById('evento').value})});const d=await r.json();if(!r.ok&&r.status!==409)throw Error(d.error||'No se pudo iniciar.');await consultar();}
+ catch(e){estado.textContent=e.message;boton.disabled=false;}
+});
+consultar();
+</script></body></html>
+

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Mapa probabilístico de actividad sísmica | SISMIC
+    </title>
+
+    {% include "_assets.html" %}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/mapa_pronostico.css') }}"
+    >
+</head>
+
+
+<body>
+
+    
+
+
+    <!-- Navegación -->
+    {% set pagina = 'mapa' %}{% include "_nav.html" %}
+
+
+    
+
+
+    <!-- Contenido principal -->
+    <main class="main-content mp-main">
+
+        <section class="mp-hero">
+
+            <div class="container">
+
+                <div class="row"><div class="col-lg-12"><h1 class="mp-title">Pronóstico de actividad sísmica en el Perú</h1><p class="mp-subtitle">Cadenas de Markov calculadas con el catálogo del IGP</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="pronostico-section mp-carta">
+
+            <div class="container">
+
+                <div class="row justify-content-center">
+
+                    <div class="col-lg-12">
+
+                        <div class="realtime-card">
+
+                            <div class="card-header-custom pronostico-header">
+
+                                <h2>
+                                    Mapa probabilístico de actividad
+                                    sísmica del Perú
+                                </h2>
+
+                                <span
+                                    class="estacion-badge"
+                                    id="mp-horizonte"
+                                >
+                                    Día siguiente
+                                </span>
+
+                            </div>
+
+
+                            <div class="card-body-custom">
+
+                                <div class="pronostico-meta" id="mp-meta">
+
+                                    <div class="pronostico-meta-item">
+
+                                        <span class="realtime-label">
+                                            Fecha base UTC
+                                        </span>
+
+                                        <span
+                                            class="realtime-value"
+                                            id="mp-fecha"
+                                        >
+                                            --
+                                        </span>
+
+                                    </div>
+
+                                    <div class="pronostico-meta-item">
+
+                                        <span class="realtime-label">
+                                            Modelo
+                                        </span>
+
+                                        <span
+                                            class="realtime-value"
+                                            id="mp-modelo"
+                                        >
+                                            --
+                                        </span>
+
+                                    </div>
+
+                                    <div class="pronostico-meta-item">
+
+                                        <span class="realtime-label">
+                                            Periodo de
+                                            entrenamiento
+                                        </span>
+
+                                        <span
+                                            class="realtime-value"
+                                            id="mp-periodo"
+                                        >
+                                            --
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+
+
+                                <div class="mt-3 mb-3">
+                                    <button type="button" class="btn btn-outline-seismic" id="actualizar-pronostico">Actualizar datos del IGP</button>
+                                    <p id="estado-actualizacion-pronostico" role="status" aria-live="polite" class="mt-2">Consultando fecha de actualización…</p>
+                                    <p id="alcance-pronostico" class="small"></p>
+                                    <p class="small">Actualización automática al iniciar si faltan datos y diariamente a las 00:10 de Perú, mientras el servidor esté encendido. El horizonte de 7 días representa el estado en esa fecha, no la probabilidad de un sismo durante toda la semana.</p>
+                                </div>
+
+                                <div class="pronostico-controles" id="mp-controles">
+
+                                    <button
+                                        type="button"
+                                        class="btn-pronostico activo"
+                                        data-horizonte="1_dia"
+                                    >
+                                        Día siguiente
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="btn-pronostico"
+                                        data-horizonte="7_dias"
+                                    >
+                                        Dentro de 7 días
+                                    </button>
+
+                                </div>
+
+
+                                <div class="mp-estados" id="mp-estados">
+
+                                    <span
+                                        class="mp-estado-chip"
+                                        id="mp-estado-NORTE"
+                                    >
+                                        NORTE -- Estado actual --
+                                    </span>
+
+                                    <span
+                                        class="mp-estado-chip"
+                                        id="mp-estado-CENTRO"
+                                    >
+                                        CENTRO -- Estado actual --
+                                    </span>
+
+                                    <span
+                                        class="mp-estado-chip"
+                                        id="mp-estado-SUR"
+                                    >
+                                        SUR -- Estado actual --
+                                    </span>
+
+                                </div>
+
+
+                                <div
+                                    class="pronostico-mapa-cuerpo"
+                                    id="mp-mapa-cuerpo"
+                                >
+
+                                    <div class="mp-mapa-layout">
+
+                                        <div
+                                            class="mp-mapa"
+                                            id="mapa-svg-host"
+                                            aria-label="Mapa del Perú por departamentos"
+                                        ></div>
+
+
+                                        <aside
+                                            class="mp-panel-zonas"
+                                            id="mp-panel-zonas"
+                                            aria-label="Zonas latitudinales con probabilidades BAJA, MEDIA y ALTA"
+                                        >
+
+                                            <h3 class="mp-panel-titulo">
+                                                Zonas latitudinales
+                                            </h3>
+
+                                            <div
+                                                class="mp-zona-fila"
+                                                data-zona-panel="NORTE"
+                                            >
+                                                <span class="mp-zona-fila-info">
+                                                    <span class="mp-zona-fila-nombre">
+                                                        NORTE
+                                                    </span>
+                                                    <span class="mp-zona-fila-rango">
+                                                        Latitud &ge; -7&deg;
+                                                    </span>
+                                                </span>
+                                                <div class="mp-zona-probs">
+
+                                                    <div class="mp-zona-prob mp-zona-prob-baja">
+                                                        <span class="mp-zona-prob-label">
+                                                            BAJA
+                                                        </span>
+                                                        <span class="mp-zona-prob-barra">
+                                                            <span
+                                                                class="mp-zona-prob-barra-relleno"
+                                                                id="mp-barra-baja-NORTE"
+                                                            ></span>
+                                                        </span>
+                                                        <span
+                                                            class="mp-zona-prob-valor"
+                                                            id="mp-zona-baja-NORTE"
+                                                        >--</span>
+                                                    </div>
+
+                                                    <div class="mp-zona-prob mp-zona-prob-media">
+                                                        <span class="mp-zona-prob-label">
+                                                            MEDIA
+                                                        </span>
+                                                        <span class="mp-zona-prob-barra">
+                                                            <span
+                                                                class="mp-zona-prob-barra-relleno"
+                                                                id="mp-barra-media-NORTE"
+                                                            ></span>
+                                                        </span>
+                                                        <span
+                                                            class="mp-zona-prob-valor"
+                                                            id="mp-zona-media-NORTE"
+                                                        >--</span>
+                                                    </div>
+
+                                                    <div class="mp-zona-prob mp-zona-prob-alta">
+                                                        <span class="mp-zona-prob-label">
+                                                            ALTA
+                                                        </span>
+                                                        <span class="mp-zona-prob-barra">
+                                                            <span
+                                                                class="mp-zona-prob-barra-relleno"
+                                                                id="mp-barra-alta-NORTE"
+                                                            ></span>
+                                                        </span>
+                                                        <span
+                                                            class="mp-zona-prob-valor"
+                                                            id="mp-zona-alta-NORTE"
+                                                        >--</span>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                            <div
+                                                class="mp-zona-fila"
+                                                data-zona-panel="CENTRO"
+                                            >
+                                                <span class="mp-zona-fila-info">
+                                                    <span class="mp-zona-fila-nombre">
+                                                        CENTRO
+                                                    </span>
+                                                    <span class="mp-zona-fila-rango">
+                                                        -13&deg; &le; Latitud &lt; -7&deg;
+                                                    </span>
+                                                </span>
+                                                <div class="mp-zona-probs">
+
+                                                    <div class="mp-zona-prob mp-zona-prob-baja">
+                                                        <span class="mp-zona-prob-label">
+                                                            BAJA
+                                                        </span>
+                                                        <span class="mp-zona-prob-barra">
+                                                            <span
+                                                                class="mp-zona-prob-barra-relleno"
+                                                                id="mp-barra-baja-CENTRO"
+                                                            ></span>
+                                                        </span>
+                                                        <span
+                                                            class="mp-zona-prob-valor"
+                                                            id="mp-zona-baja-CENTRO"
+                                                        >--</span>
+                                                    </div>
+
+                                                    <div class="mp-zona-prob mp-zona-prob-media">
+                                                        <span class="mp-zona-prob-label">
+                                                            MEDIA
+                                                        </span>
+                                                        <span class="mp-zona-prob-barra">
+                                                            <span
+                                                                class="mp-zona-prob-barra-relleno"
+                                                                id="mp-barra-media-CENTRO"
+                                                            ></span>
+                                                        </span>
+                                                        <span
+                                                            class="mp-zona-prob-valor"
+                                                            id="mp-zona-media-CENTRO"
+                                                        >--</span>
+                                                    </div>
+
+                                                    <div class="mp-zona-prob mp-zona-prob-alta">
+                                                        <span class="mp-zona-prob-label">
+                                                            ALTA
+                                                        </span>
+                                                        <span class="mp-zona-prob-barra">
+                                                            <span
+                                                                class="mp-zona-prob-barra-relleno"
+                                                                id="mp-barra-alta-CENTRO"
+                                                            ></span>
+                                                        </span>
+                                                        <span
+                                                            class="mp-zona-prob-valor"
+                                                            id="mp-zona-alta-CENTRO"
+                                                        >--</span>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                            <div
+                                                class="mp-zona-fila"
+                                                data-zona-panel="SUR"
+                                            >
+                                                <span class="mp-zona-fila-info">
+                                                    <span class="mp-zona-fila-nombre">
+                                                        SUR
+                                                    </span>
+                                                    <span class="mp-zona-fila-rango">
+                                                        Latitud &lt; -13&deg;
+                                                    </span>
+                                                </span>
+                                                <div class="mp-zona-probs">
+
+                                                    <div class="mp-zona-prob mp-zona-prob-baja">
+                                                        <span class="mp-zona-prob-label">
+                                                            BAJA
+                                                        </span>
+                                                        <span class="mp-zona-prob-barra">
+                                                            <span
+                                                                class="mp-zona-prob-barra-relleno"
+                                                                id="mp-barra-baja-SUR"
+                                                            ></span>
+                                                        </span>
+                                                        <span
+                                                            class="mp-zona-prob-valor"
+                                                            id="mp-zona-baja-SUR"
+                                                        >--</span>
+                                                    </div>
+
+                                                    <div class="mp-zona-prob mp-zona-prob-media">
+                                                        <span class="mp-zona-prob-label">
+                                                            MEDIA
+                                                        </span>
+                                                        <span class="mp-zona-prob-barra">
+                                                            <span
+                                                                class="mp-zona-prob-barra-relleno"
+                                                                id="mp-barra-media-SUR"
+                                                            ></span>
+                                                        </span>
+                                                        <span
+                                                            class="mp-zona-prob-valor"
+                                                            id="mp-zona-media-SUR"
+                                                        >--</span>
+                                                    </div>
+
+                                                    <div class="mp-zona-prob mp-zona-prob-alta">
+                                                        <span class="mp-zona-prob-label">
+                                                            ALTA
+                                                        </span>
+                                                        <span class="mp-zona-prob-barra">
+                                                            <span
+                                                                class="mp-zona-prob-barra-relleno"
+                                                                id="mp-barra-alta-SUR"
+                                                            ></span>
+                                                        </span>
+                                                        <span
+                                                            class="mp-zona-prob-valor"
+                                                            id="mp-zona-alta-SUR"
+                                                        >--</span>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                        </aside>
+
+                                    </div>
+
+
+                                    <p class="mp-nota-zonas">
+                                        Las regiones mostradas
+                                        constituyen una representación
+                                        cartográfica de las zonas
+                                        latitudinales empleadas por el
+                                        modelo de Markov.
+                                    </p>
+
+
+                                    <p class="peru-mapa-leyenda">
+                                        Mayor intensidad visual = mayor
+                                        probabilidad de actividad ALTA
+                                    </p>
+
+                                </div>
+
+
+                                <div
+                                    class="mp-tooltip"
+                                    id="mp-tooltip"
+                                    role="tooltip"
+                                    hidden
+                                ></div>
+
+
+                                <p class="pronostico-nota">
+                                    Este módulo estima probabilidades
+                                    de niveles futuros de actividad
+                                    sísmica mediante una cadena de
+                                    Markov. No representa una
+                                    predicción exacta de terremotos.
+                                </p>
+
+
+                                <p
+                                    class="pronostico-indisponible"
+                                    id="mp-indisponible"
+                                    hidden
+                                >
+                                    Pronóstico no disponible
+                                </p>
+
+
+                                <div class="mp-acciones" id="mp-acciones">
+
+                                    <a
+                                        href="{{ url_for('index') }}"
+                                        class="btn btn-seismic mp-volver"
+                                    >
+                                        Volver al inicio
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Pie de página -->
+    {% include "_footer.html" %}
+
+
+    
+
+
+    <script
+        src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"
+    ></script>
+
+    <script>// Comportamiento de la página
+
+        var PERU_SVG_URL = "{{ url_for('static', filename='img/peru.svg') }}";
+    </script>
+
+    <script
+        src="{{ url_for('static', filename='js/mapa_pronostico.js') }}"
+    ></script>
+
+<script src="{{ url_for('static', filename='js/actualizacion_pronostico.js') }}"></script>
+</body>
+
+</html>

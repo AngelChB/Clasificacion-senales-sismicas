@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analizar señal - Sistema Inteligente de Análisis Sísmico</title>
+    {% include "_assets.html" %}
+</head>
+<body>
+    <!-- Navegación -->
+    {% set pagina = 'analizar' %}{% include "_nav.html" %}
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+        <section class="analyze-section">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="analyze-card">
+                            <div class="card-header-custom">
+                                <h2 class="mb-0">Analizar señal sísmica</h2>
+                            </div>
+                            <div class="card-body-custom">
+                                <p>Sube el archivo <strong>.txt del IGP</strong> tal como lo descargaste, con su cabecera y sus tres componentes. La preparación se hace automáticamente.</p>
+                                <p>Se analizan ventanas de 60 segundos con avance de 5 segundos. Verás la clasificación <strong>sismo o ruido</strong> de cada ventana; no se calcula magnitud ni ubicación en esta opción.</p>
+                                <form action="{{ url_for('analizar_post') }}" method="POST" enctype="multipart/form-data" id="analyze-form">
+                                    <div class="drop-zone" id="drop-zone">
+                                        <input type="file" name="archivo" id="archivo" accept=".npy,.txt" class="file-input" required>
+                                        <div class="drop-zone-content">
+                                            <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                                <polyline points="17 8 12 3 7 8"/>
+                                                <line x1="12" y1="3" x2="12" y2="15"/>
+                                            </svg>
+                                            <p class="drop-text">Arrastra tu archivo aquí o haz clic para seleccionar</p>
+                                            <p class="drop-hint">TXT del IGP o NPY preparado (6000 × 3)</p>
+                                        </div>
+                                        <div class="file-selected d-none" id="file-selected">
+                                            <span class="file-name" id="file-name"></span>
+                                            <button type="button" class="btn-remove-file" id="remove-file">&times;</button>
+                                        </div>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn-seismic btn-lg w-100" id="submit-btn" disabled>
+                                            Analizar señal
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de página -->
+    {% include "_footer.html" %}
+
+    <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

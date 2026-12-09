@@ -1,0 +1,81 @@
+/* Mapa y paneles del pronóstico */
+
+.mp-hero { padding: 3rem 1.5rem 1.5rem; }
+.mp-title { font-size: clamp(1.8rem, 3.8vw, 2.7rem); line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 0.6rem; }
+.mp-subtitle { font-size: 1.05rem; color: var(--text-2); margin: 0; }
+.mp-carta { padding-top: 0.5rem; }
+
+.mp-mapa-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.8fr);
+  align-items: center;
+  gap: 2rem;
+}
+.mp-mapa { width: 100%; min-width: 0; }
+.mp-mapa svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; overflow: visible; }
+
+.mp-departamento {
+  fill: rgba(108, 180, 228, var(--intensidad, 0.12));
+  stroke: rgba(147, 201, 239, 0.5);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  cursor: pointer;
+  outline: none;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+.mp-departamento:hover, .mp-departamento:focus-visible { stroke: var(--accent-strong); stroke-width: 1.2; }
+.mp-departamento.zona-activa {
+  fill: rgba(108, 180, 228, calc(var(--intensidad, 0.12) + 0.16));
+  stroke: var(--accent-strong);
+  stroke-width: 1.2;
+}
+.mp-lago { fill: rgba(40, 130, 210, 0.3); stroke: rgba(120, 200, 240, 0.4); stroke-width: 0.6; pointer-events: none; }
+
+.mp-panel-zonas { width: 100%; max-width: 380px; justify-self: center; display: flex; flex-direction: column; gap: 0.75rem; }
+.mp-panel-titulo { font-size: 0.95rem; font-weight: 600; color: var(--text); border-bottom: 1px solid var(--line); padding-bottom: 0.55rem; margin: 0 0 0.15rem; }
+.mp-zona-fila {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.1rem;
+  transition: border-color 0.15s ease;
+}
+.mp-zona-fila.activa { border-color: var(--accent); }
+.mp-zona-fila-info { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.mp-zona-fila-nombre { font-size: 1rem; font-weight: 600; color: var(--text); }
+.mp-zona-fila-rango { font-size: 0.8rem; color: var(--text-3); }
+.mp-zona-probs { display: flex; flex-direction: column; gap: 0.4rem; }
+.mp-zona-prob { display: flex; align-items: center; gap: 0.6rem; font-size: 0.82rem; }
+.mp-zona-prob-label { flex: 0 0 auto; width: 3.4rem; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+.mp-zona-prob-barra { flex: 1 1 auto; height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+.mp-zona-prob-barra-relleno { display: block; height: 100%; width: 0; border-radius: 999px; transition: width 0.45s ease; }
+.mp-zona-prob-valor { flex: 0 0 auto; min-width: 4.2rem; text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.mp-zona-prob-baja .mp-zona-prob-barra-relleno { background: var(--ok); }
+.mp-zona-prob-media .mp-zona-prob-barra-relleno { background: var(--warn); }
+.mp-zona-prob-alta .mp-zona-prob-barra-relleno { background: var(--danger); }
+.mp-zona-prob-alta .mp-zona-prob-label { color: var(--danger); }
+
+.mp-nota-zonas { font-size: 0.88rem; line-height: 1.6; color: var(--text-2); border: 1px solid var(--line); background: var(--surface-2); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin: 1.25rem 0 0; max-width: 62ch; }
+
+.mp-tooltip { position: fixed; z-index: 1200; pointer-events: none; font-size: 0.82rem; line-height: 1.45; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; }
+.mp-tooltip span { color: var(--accent); }
+
+.mp-estados { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.5rem; }
+.mp-estado-chip { font-size: 0.8rem; font-weight: 500; color: var(--text-2); border: 1px solid var(--line-strong); padding: 0.3rem 0.8rem; border-radius: 999px; white-space: nowrap; }
+.mp-acciones { display: flex; margin-top: 2rem; }
+.mp-volver { font-size: 0.92rem; }
+
+@media (max-width: 900px) {
+  .mp-mapa-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .mp-panel-zonas { max-width: 520px; }
+}
+@media (max-width: 600px) {
+  .mp-hero { padding: 2rem 1rem 1rem; }
+  .mp-zona-fila { padding: 0.7rem 0.85rem; }
+  .mp-zona-prob { font-size: 0.76rem; gap: 0.45rem; }
+  .mp-zona-prob-label { width: 3rem; }
+  .mp-zona-prob-valor { min-width: 3.7rem; }
+}

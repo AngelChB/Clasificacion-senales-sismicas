@@ -1,0 +1,18 @@
+    <nav class="site-nav" aria-label="Navegación principal">
+        <div class="site-nav-inner">
+            <a class="brand" href="{{ url_for('index') }}" aria-label="SISMIC, inicio">
+                <svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="1.5" y="1.5" width="29" height="29" rx="7"/>
+                    <polyline points="5 17 10 17 12.5 11 16 23 19 14 21 17 27 17"/>
+                </svg>
+                <span class="brand-name">SISMIC</span>
+            </a>
+            <div class="site-links">
+                <a href="{{ url_for('index') }}"{% if pagina == 'index' %} aria-current="page"{% endif %}>Monitoreo</a>
+                <a href="{{ url_for('analizar_get') }}"{% if pagina == 'analizar' %} aria-current="page"{% endif %}>Analizar señal</a>
+                <a href="{{ url_for('demo.pagina') }}"{% if pagina == 'demo' %} aria-current="page"{% endif %}>Demostración histórica</a>
+                <a href="{{ url_for('ondas.pagina') }}"{% if pagina == 'ondas' %} aria-current="page"{% endif %}>Ondas en vivo</a>
+                <a href="{{ url_for('mapa_pronostico') }}"{% if pagina == 'mapa' %} aria-current="page"{% endif %}>Pronóstico</a>
+            </div>
+        </div>
+    </nav>

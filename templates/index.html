@@ -1,0 +1,1568 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Sistema Inteligente de Análisis Sísmico
+    </title>
+
+    {% include "_assets.html" %}
+</head>
+
+
+<body>
+
+    
+
+
+    <!-- Navegación -->
+    {% set pagina = 'index' %}{% include "_nav.html" %}
+
+
+    
+
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+
+
+        
+
+
+        <section class="hero-section">
+            <div class="container-xl hero-copy-wrap">
+                <div class="hero-copy">
+                    <h1 class="hero-title">Sistema inteligente de análisis sísmico</h1>
+                    <p class="hero-subtitle">
+                        Detecta sismos en tiempo real con una red de estaciones, marca la llegada
+                        de las ondas P y S, y estima la actividad por zonas del Perú con datos
+                        del IGP.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('analizar_get') }}" class="btn-seismic">Analizar una señal</a>
+                        <a href="#monitoreo" class="btn-outline-seismic">Ver monitoreo en vivo</a>
+                    </div>
+                </div>
+            </div>
+            <svg class="hero-trace" viewBox="0 0 1440 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                <line class="trace-base" x1="0" y1="78" x2="1440" y2="78"/>
+                <line class="trace-mark" x1="520" y1="14" x2="520" y2="140"/>
+                <line class="trace-mark" x1="700" y1="14" x2="700" y2="140"/>
+                <text class="trace-label" x="527" y="28">P</text>
+                <text class="trace-label" x="707" y="28">S</text>
+                <path class="trace-line" pathLength="1000" d="M0 77.3 L3 77.6 L6 80.4 L9 78.1 L12 79.6 L15 78.0 L18 75.6 L21 76.6 L24 74.2 L27 76.0 L30 75.1 L33 76.3 L36 78.7 L39 81.1 L42 78.3 L45 78.3 L48 79.1 L51 79.4 L54 76.9 L57 75.7 L60 78.2 L63 75.0 L66 79.5 L69 78.1 L72 78.2 L75 78.3 L78 78.7 L81 79.9 L84 76.2 L87 76.9 L90 76.7 L93 75.7 L96 77.1 L99 76.1 L102 77.1 L105 78.5 L108 80.7 L111 79.2 L114 77.8 L117 77.9 L120 76.4 L123 75.3 L126 77.4 L129 77.7 L132 76.8 L135 79.3 L138 79.8 L141 81.5 L144 80.5 L147 77.8 L150 79.6 L153 75.0 L156 75.8 L159 77.3 L162 75.4 L165 77.8 L168 77.0 L171 80.4 L174 81.0 L177 79.8 L180 80.3 L183 76.8 L186 77.5 L189 76.5 L192 76.5 L195 76.7 L198 79.3 L201 80.8 L204 79.6 L207 80.6 L210 77.7 L213 79.5 L216 78.2 L219 78.7 L222 77.5 L225 75.3 L228 76.3 L231 78.5 L234 76.9 L237 79.5 L240 78.5 L243 78.0 L246 76.9 L249 78.8 L252 75.1 L255 75.1 L258 75.7 L261 78.4 L264 76.0 L267 78.6 L270 79.9 L273 81.5 L276 80.9 L279 80.3 L282 76.7 L285 76.3 L288 75.5 L291 77.8 L294 78.7 L297 76.3 L300 77.5 L303 78.5 L306 78.8 L309 79.5 L312 79.1 L315 76.7 L318 74.6 L321 75.8 L324 75.6 L327 77.0 L330 79.6 L333 79.6 L336 79.7 L339 80.4 L342 80.4 L345 76.9 L348 79.4 L351 77.9 L354 77.7 L357 77.4 L360 76.3 L363 77.3 L366 77.1 L369 80.2 L372 78.1 L375 77.8 L378 77.6 L381 76.3 L384 76.1 L387 74.3 L390 74.0 L393 75.3 L396 76.0 L399 78.2 L402 77.6 L405 81.5 L408 80.1 L411 77.4 L414 76.7 L417 76.1 L420 75.6 L423 74.6 L426 78.2 L429 79.7 L432 78.6 L435 79.5 L438 78.2 L441 78.0 L444 78.2 L447 76.8 L450 78.2 L453 74.8 L456 74.1 L459 78.6 L462 77.8 L465 77.2 L468 79.8 L471 77.9 L474 79.8 L477 80.9 L480 79.3 L483 77.6 L486 75.2 L489 75.6 L492 75.3 L495 78.8 L498 78.8 L501 80.7 L504 79.2 L507 78.5 L510 80.2 L513 79.9 L516 78.3 L519 77.5 L522 77.4 L525 77.6 L528 76.3 L531 78.9 L534 79.1 L537 77.9 L540 77.6 L543 78.0 L546 76.4 L549 77.5 L552 78.2 L555 74.7 L558 78.7 L561 80.7 L564 82.4 L567 79.7 L570 79.3 L573 79.0 L576 77.4 L579 75.4 L582 76.8 L585 77.8 L588 77.0 L591 74.9 L594 78.4 L597 82.2 L600 77.5 L603 84.0 L606 86.1 L609 83.2 L612 80.4 L615 75.0 L618 70.0 L621 76.2 L624 72.4 L627 80.1 L630 85.1 L633 81.0 L636 82.3 L639 88.4 L642 83.7 L645 73.7 L648 70.0 L651 68.0 L654 77.4 L657 77.6 L660 71.6 L663 84.4 L666 89.6 L669 86.7 L672 81.8 L675 82.2 L678 72.5 L681 67.0 L684 78.8 L687 73.4 L690 73.1 L693 82.9 L696 79.1 L699 89.6 L702 81.8 L705 78.1 L708 82.4 L711 79.4 L714 68.2 L717 68.8 L720 59.5 L723 73.8 L726 76.6 L729 108.5 L732 81.1 L735 69.5 L738 63.2 L741 79.6 L744 74.0 L747 114.9 L750 100.2 L753 89.4 L756 67.7 L759 26.0 L762 53.8 L765 61.2 L768 71.3 L771 121.1 L774 67.4 L777 61.8 L780 64.8 L783 64.0 L786 72.9 L789 101.5 L792 103.7 L795 98.9 L798 41.3 L801 56.9 L804 50.7 L807 73.1 L810 113.9 L813 98.4 L816 83.9 L819 74.7 L822 75.9 L825 64.0 L828 91.7 L831 99.3 L834 96.0 L837 87.5 L840 59.3 L843 59.1 L846 68.4 L849 107.4 L852 106.9 L855 109.4 L858 95.6 L861 51.1 L864 62.1 L867 90.5 L870 102.8 L873 81.9 L876 75.0 L879 72.3 L882 44.6 L885 51.2 L888 57.2 L891 95.9 L894 106.6 L897 103.4 L900 60.2 L903 70.2 L906 69.3 L909 62.9 L912 103.6 L915 111.1 L918 76.3 L921 87.9 L924 59.1 L927 64.8 L930 94.4 L933 101.3 L936 81.6 L939 82.0 L942 71.5 L945 58.1 L948 57.3 L951 73.3 L954 97.1 L957 76.5 L960 84.2 L963 68.4 L966 49.5 L969 63.7 L972 84.1 L975 90.3 L978 77.4 L981 95.0 L984 78.0 L987 78.4 L990 59.3 L993 75.0 L996 77.0 L999 96.4 L1002 73.4 L1005 59.4 L1008 63.9 L1011 82.7 L1014 90.7 L1017 83.1 L1020 78.5 L1023 88.9 L1026 70.9 L1029 71.9 L1032 63.2 L1035 72.4 L1038 93.4 L1041 84.4 L1044 67.0 L1047 79.3 L1050 71.0 L1053 81.5 L1056 74.2 L1059 96.4 L1062 75.2 L1065 84.3 L1068 68.0 L1071 65.4 L1074 76.9 L1077 93.4 L1080 82.8 L1083 75.9 L1086 75.9 L1089 63.8 L1092 61.9 L1095 69.9 L1098 75.5 L1101 81.1 L1104 78.9 L1107 70.8 L1110 74.5 L1113 66.8 L1116 77.8 L1119 78.6 L1122 83.5 L1125 72.6 L1128 69.5 L1131 60.8 L1134 76.0 L1137 79.5 L1140 79.3 L1143 85.2 L1146 88.3 L1149 66.8 L1152 75.6 L1155 71.5 L1158 79.3 L1161 90.5 L1164 83.2 L1167 79.9 L1170 76.3 L1173 78.4 L1176 71.0 L1179 85.3 L1182 88.1 L1185 86.4 L1188 77.4 L1191 70.6 L1194 64.1 L1197 68.7 L1200 74.0 L1203 88.3 L1206 79.9 L1209 73.2 L1212 66.7 L1215 76.5 L1218 80.6 L1221 83.5 L1224 81.3 L1227 79.2 L1230 74.6 L1233 72.1 L1236 67.2 L1239 75.2 L1242 78.2 L1245 90.4 L1248 88.5 L1251 77.6 L1254 69.3 L1257 78.6 L1260 74.1 L1263 79.9 L1266 77.5 L1269 80.0 L1272 76.1 L1275 72.7 L1278 69.3 L1281 77.3 L1284 75.9 L1287 80.7 L1290 75.9 L1293 74.8 L1296 67.2 L1299 67.9 L1302 75.5 L1305 79.0 L1308 84.2 L1311 80.6 L1314 78.5 L1317 74.7 L1320 76.6 L1323 82.6 L1326 81.0 L1329 80.9 L1332 85.0 L1335 71.4 L1338 75.5 L1341 76.2 L1344 73.9 L1347 85.9 L1350 86.6 L1353 80.5 L1356 77.4 L1359 76.5 L1362 71.4 L1365 79.5 L1368 82.4 L1371 85.5 L1374 81.7 L1377 78.1 L1380 74.3 L1383 79.6 L1386 81.4 L1389 84.2 L1392 79.0 L1395 73.6 L1398 71.1 L1401 72.4 L1404 72.4 L1407 83.2 L1410 82.8 L1413 82.4 L1416 78.9 L1419 76.2 L1422 73.9 L1425 72.0 L1428 83.0 L1431 84.4 L1434 80.8 L1437 77.6 L1440 75.8"/>
+            </svg>
+        </section>
+
+
+        
+
+
+        <section class="realtime-section" id="monitoreo">
+
+            <div class="container">
+
+                <div class="row justify-content-center">
+
+                    <div class="col-lg-12">
+
+                        <div class="realtime-card">
+
+                            <div class="card-header-custom">
+
+                                <h2>
+                                    Monitoreo en tiempo real
+                                </h2>
+
+                                <span class="estacion-badge">
+                                    {{ estaciones_red|length }} Estaciones
+                                </span>
+
+                            </div>
+
+
+                            <div class="card-body-custom">
+
+                                <div
+                                    id="red-multiestacion"
+                                    class="multi-grid"
+                                ></div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        
+
+
+        <section class="historial-section pronostico-section">
+
+            <div class="container">
+
+                <div class="row justify-content-center">
+
+                    <div class="col-lg-12">
+
+                        <div class="realtime-card">
+
+                            <div class="card-header-custom pronostico-header">
+
+                                <h2>
+                                    Pronóstico probabilístico de
+                                    actividad sísmica
+                                </h2>
+
+                                <span
+                                    class="estacion-badge"
+                                    id="pronostico-horizonte"
+                                >
+                                    Día siguiente
+                                </span>
+
+                                <a
+                                    class="btn-pronostico btn-pronostico-mapa"
+                                    href="{{ url_for('mapa_pronostico') }}"
+                                >
+                                    Ver mapa probabilístico
+                                </a>
+
+                            </div>
+
+
+                            <div class="card-body-custom">
+
+                                <div
+                                    class="pronostico-meta"
+                                    id="pronostico-meta"
+                                >
+
+                                    <div class="pronostico-meta-item">
+
+                                        <span class="realtime-label">
+                                            Fecha base UTC
+                                        </span>
+
+                                        <span
+                                            class="realtime-value"
+                                            id="pronostico-fecha"
+                                        >
+                                            --
+                                        </span>
+
+                                    </div>
+
+                                    <div class="pronostico-meta-item">
+
+                                        <span class="realtime-label">
+                                            Modelo
+                                        </span>
+
+                                        <span
+                                            class="realtime-value"
+                                            id="pronostico-modelo"
+                                        >
+                                            --
+                                        </span>
+
+                                    </div>
+
+                                    <div class="pronostico-meta-item">
+
+                                        <span class="realtime-label">
+                                            Periodo de
+                                            entrenamiento
+                                        </span>
+
+                                        <span
+                                            class="realtime-value"
+                                            id="pronostico-periodo"
+                                        >
+                                            --
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+
+
+                                <div class="mt-3 mb-3">
+                                    <button type="button" class="btn btn-outline-seismic" id="actualizar-pronostico">Actualizar datos del IGP</button>
+                                    <p id="estado-actualizacion-pronostico" role="status" aria-live="polite" class="mt-2">Consultando fecha de actualización…</p>
+                                    <p id="alcance-pronostico" class="small"></p>
+                                    <p class="small">Actualización automática al iniciar si faltan datos y diariamente a las 00:10 de Perú, mientras el servidor esté encendido. El horizonte de 7 días representa el estado en esa fecha, no la probabilidad de un sismo durante toda la semana.</p>
+                                </div>
+
+                                <div class="pronostico-controles">
+
+                                    <button
+                                        type="button"
+                                        class="btn-pronostico activo"
+                                        data-horizonte="1_dia"
+                                    >
+                                        Día siguiente
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="btn-pronostico"
+                                        data-horizonte="7_dias"
+                                    >
+                                        Dentro de 7 días
+                                    </button>
+
+                                </div>
+
+
+                                <div class="pronostico-cuerpo">
+
+                                    <div
+                                        id="pronostico-tarjetas"
+                                        class="pronostico-grid"
+                                    ></div>
+
+                                </div>
+
+
+                                <p class="pronostico-nota">
+                                    Este módulo estima probabilidades
+                                    de niveles futuros de actividad
+                                    sísmica mediante una cadena de
+                                    Markov. No representa una
+                                    predicción exacta de terremotos.
+                                </p>
+
+
+                                <p
+                                    class="pronostico-indisponible"
+                                    id="pronostico-indisponible"
+                                    hidden
+                                >
+                                    Pronóstico no disponible
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        
+
+
+        <section class="historial-section">
+
+            <div class="container">
+
+                <div class="row justify-content-center">
+
+                    <div class="col-lg-11">
+
+                        <div class="realtime-card">
+
+                            <div class="card-header-custom">
+
+                                <h2>
+                                    Historial de detecciones
+                                </h2>
+
+                                <span class="estacion-badge">
+                                    Últimas 10
+                                </span>
+
+                            </div>
+
+
+                            <div class="card-body-custom">
+
+                                <div class="tabla-contenedor">
+
+                                    <table id="tabla-historial">
+
+                                        <thead>
+
+                                            <tr>
+
+                                                <th>
+                                                    Hora UTC
+                                                </th>
+
+                                                <th>
+                                                    Estación
+                                                </th>
+
+                                                <th>
+                                                    Prob. Sismo
+                                                </th>
+
+                                                <th>
+                                                    Prob. Ruido
+                                                </th>
+
+                                                <th>
+                                                    Estado
+                                                </th>
+
+                                                <th>
+                                                    Confirmación
+                                                </th>
+
+                                            </tr>
+
+                                        </thead>
+
+
+                                        <tbody id="historial-body">
+
+                                            <tr>
+
+                                                <td colspan="6">
+                                                    Cargando historial...
+                                                </td>
+
+                                            </tr>
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        
+
+
+        <section class="historial-section">
+
+            <div class="container">
+
+                <div class="row justify-content-center">
+
+                    <div class="col-lg-11">
+
+                        <div class="realtime-card">
+
+                            <div class="card-header-custom">
+
+                                <h2>
+                                    Último evento procesado
+                                </h2>
+
+                                <span
+                                    class="estacion-badge"
+                                    id="evento-estacion-badge"
+                                >
+                                    --
+                                </span>
+
+                            </div>
+
+
+                            <div class="card-body-custom">
+
+
+                                 
+
+                                <div class="rt-pie">
+
+                                    <div class="rt-pie-item">
+
+                                        <span class="realtime-label">
+                                            Estación
+                                        </span>
+
+                                        <span
+                                            class="realtime-value"
+                                            id="evento-estacion"
+                                        >
+                                            --
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="rt-pie-item">
+
+                                        <span class="realtime-label">
+                                            Registro
+                                        </span>
+
+                                        <span
+                                            class="realtime-value"
+                                            id="evento-registro"
+                                        >
+                                            --
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="rt-pie-item">
+
+                                        <span class="realtime-label">
+                                            Confirmación UTC
+                                        </span>
+
+                                        <span
+                                            class="realtime-value"
+                                            id="evento-fecha"
+                                        >
+                                            --
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="rt-pie-item">
+
+                                        <span class="realtime-label">
+                                            Ventana
+                                        </span>
+
+                                        <span
+                                            class="realtime-value"
+                                            id="evento-ventana"
+                                        >
+                                            --
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+
+                                 
+
+                                <div class="row g-4 mt-3">
+
+
+                                     
+
+                                    <div class="col-md-6">
+
+                                        <div class="rt-pie-item h-100">
+
+                                            <h3 class="realtime-label mb-2">
+                                                Picker P/S
+                                            </h3>
+
+
+                                            <div class="d-flex justify-content-between align-items-baseline">
+
+                                                <span class="realtime-label">
+                                                    Estado
+                                                </span>
+
+                                                <span
+                                                    class="realtime-value"
+                                                    id="picker-estado"
+                                                >
+                                                    --
+                                                </span>
+
+                                            </div>
+
+
+                                            <div class="d-flex justify-content-between align-items-baseline">
+
+                                                <span class="realtime-label">
+                                                    P
+                                                </span>
+
+                                                <span
+                                                    class="realtime-value"
+                                                    id="picker-p"
+                                                >
+                                                    --
+                                                </span>
+
+                                            </div>
+
+
+                                            <div class="d-flex justify-content-between align-items-baseline">
+
+                                                <span class="realtime-label">
+                                                    Prob. P
+                                                </span>
+
+                                                <span
+                                                    class="realtime-value"
+                                                    id="picker-prob-p"
+                                                >
+                                                    --
+                                                </span>
+
+                                            </div>
+
+
+                                            <div class="d-flex justify-content-between align-items-baseline">
+
+                                                <span class="realtime-label">
+                                                    S
+                                                </span>
+
+                                                <span
+                                                    class="realtime-value"
+                                                    id="picker-s"
+                                                >
+                                                    --
+                                                </span>
+
+                                            </div>
+
+
+                                            <div class="d-flex justify-content-between align-items-baseline">
+
+                                                <span class="realtime-label">
+                                                    Prob. S
+                                                </span>
+
+                                                <span
+                                                    class="realtime-value"
+                                                    id="picker-prob-s"
+                                                >
+                                                    --
+                                                </span>
+
+                                            </div>
+
+
+                                            <div class="d-flex justify-content-between align-items-baseline">
+
+                                                <span class="realtime-label">
+                                                    S-P
+                                                </span>
+
+                                                <span
+                                                    class="realtime-value"
+                                                    id="picker-sp"
+                                                >
+                                                    --
+                                                </span>
+
+                                            </div>
+
+
+                                            <div class="d-flex justify-content-between align-items-baseline">
+
+                                                <span class="realtime-label">
+                                                    Llegada P UTC
+                                                </span>
+
+                                                <span
+                                                    class="realtime-value"
+                                                    id="picker-tiempo-p"
+                                                >
+                                                    --
+                                                </span>
+
+                                            </div>
+
+
+                                            <div class="d-flex justify-content-between align-items-baseline">
+
+                                                <span class="realtime-label">
+                                                    Llegada S UTC
+                                                </span>
+
+                                                <span
+                                                    class="realtime-value"
+                                                    id="picker-tiempo-s"
+                                                >
+                                                    --
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        
+
+
+        <section class="features-section">
+
+            <div class="container">
+
+                <h2 class="section-title">
+                    Qué hace el sistema
+                </h2>
+
+
+                <div class="row g-4">
+
+
+                     
+
+                    <div class="col-md-6 col-lg-6">
+
+                        <article class="feature-card">
+
+                            <div class="card-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                >
+
+                                    <path d="M4 13a8 8 0 1 1 16 0"/>
+
+                                    <line
+                                        x1="12"
+                                        y1="17"
+                                        x2="12"
+                                        y2="21"
+                                    />
+
+                                    <line
+                                        x1="8"
+                                        y1="13"
+                                        x2="8"
+                                        y2="21"
+                                    />
+
+                                    <line
+                                        x1="16"
+                                        y1="13"
+                                        x2="16"
+                                        y2="21"
+                                    />
+
+                                </svg>
+
+                            </div>
+
+                            <h3 class="card-title">
+                                Detección de sismos
+                            </h3>
+
+                            <p class="card-desc">
+                                Clasifica ventanas de 60 segundos de las tres componentes como sismo o ruido con una red neuronal. Un sismo se confirma cuando tres ventanas seguidas superan 0,50.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+
+                     
+
+                    <div class="col-md-6 col-lg-6">
+
+                        <article class="feature-card">
+
+                            <div class="card-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                >
+
+                                    <polyline
+                                        points="22 12 18 12 15 21 9 3 6 12 2 12"
+                                    />
+
+                                </svg>
+
+                            </div>
+
+                            <h3 class="card-title">
+                                Llegada de las ondas P y S
+                            </h3>
+
+                            <p class="card-desc">
+                                Marca el instante en que llegan las ondas P y S y calcula el tiempo entre ambas, con un modelo entrenado para este fin.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    
+
+
+    <!-- Pie de página -->
+    {% include "_footer.html" %}
+
+
+    
+
+
+    <script
+        src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"
+    ></script>
+
+    <script
+        src="{{ url_for('static', filename='js/app.js') }}"
+    ></script>
+
+    <script>// Comportamiento de la página
+
+
+        function _setEstadoChip(id, texto, clase) {
+
+            var elemento = document.getElementById(id);
+
+            if (!elemento) {
+                return;
+            }
+
+            elemento.textContent = texto;
+
+            elemento.classList.remove(
+                'estado-ruido',
+                'estado-posible',
+                'estado-confirmado'
+            );
+
+            if (clase) {
+                elemento.classList.add(clase);
+            }
+        }
+
+
+        function fmtValor(valor) {
+            if (
+                valor == null ||
+                valor === ''
+            ) {
+                return '--';
+            }
+
+            return Number(valor).toFixed(2);
+        }
+
+
+        function fmtProb(valor) {
+            if (
+                valor == null ||
+                valor === ''
+            ) {
+                return '--';
+            }
+
+            return (
+                Number(valor) * 100
+            ).toFixed(2) + '%';
+        }
+
+
+        function fmtFechaUtc(valor) {
+
+            if (
+                valor == null ||
+                valor === ''
+            ) {
+                return '--';
+            }
+
+            var texto = String(valor);
+
+            
+            if (texto.indexOf('T') !== -1) {
+
+                texto = (
+                    texto.replace('Z', '').replace('T', ' ')
+                );
+
+                var base = texto.split('.')[0];
+
+                return (
+                    base.length >= 19
+                        ? base.slice(0, 19)
+                        : base
+                );
+            }
+
+             
+            return texto;
+        }
+
+
+        function _renderUltimoEventoSinDatos() {
+
+            document.getElementById('evento-estacion').textContent =
+                '--';
+
+            document.getElementById('evento-estacion-badge').textContent =
+                '--';
+
+            document.getElementById('evento-registro').textContent =
+                '--';
+
+            document.getElementById('evento-fecha').textContent =
+                '--';
+
+            document.getElementById('evento-ventana').textContent =
+                '--';
+
+            _setEstadoChip(
+                'picker-estado',
+                'ESPERANDO DATOS',
+                'estado-posible'
+            );
+
+            document.getElementById('picker-p').textContent =
+                '--';
+
+            document.getElementById('picker-prob-p').textContent =
+                '--';
+
+            document.getElementById('picker-s').textContent =
+                '--';
+
+            document.getElementById('picker-prob-s').textContent =
+                '--';
+
+            document.getElementById('picker-sp').textContent =
+                '--';
+
+            document.getElementById('picker-tiempo-p').textContent =
+                '--';
+
+            document.getElementById('picker-tiempo-s').textContent =
+                '--';
+
+        }
+
+
+        function cargarUltimoEvento() {
+
+            var seccion = document.getElementById(
+                'evento-estacion'
+            );
+
+            
+            if (!seccion) {
+                return;
+            }
+
+
+            fetch('/api/ultimo-evento-multiestacion')
+                .then(function(response) {
+                    if (!response.ok) {
+                        throw new Error(
+                            'Error HTTP ' + response.status
+                        );
+                    }
+
+                    return response.json();
+                })
+                .then(function(data) {
+
+                    if (!data.available) {
+
+                        _renderUltimoEventoSinDatos();
+                        return;
+                    }
+
+                    
+                    var idEstacion = (
+                        data.id_estacion || '--'
+                    );
+
+                    document.getElementById('evento-estacion').textContent =
+                        nombreEstacion(idEstacion) + ' (' + idEstacion + ')';
+
+                    document.getElementById('evento-estacion-badge').textContent =
+                        idEstacion;
+
+                    document.getElementById('evento-registro').textContent =
+                        (data.id_registro != null)
+                            ? '#' + data.id_registro
+                            : '--';
+
+                    document.getElementById('evento-fecha').textContent =
+                        fmtFechaUtc(
+                            data.tiempo_confirmacion
+                        );
+
+                    var inicioVentana = fmtFechaUtc(
+                        data.inicio_utc
+                    );
+
+                    var finVentana = fmtFechaUtc(
+                        data.fin_utc
+                    );
+
+                    document.getElementById('evento-ventana').textContent =
+                        (
+                            inicioVentana === '--' &&
+                            finVentana === '--'
+                        )
+                            ? '--'
+                            : inicioVentana + ' → ' + finVentana;
+
+                    
+                    var picker = data.picker || {};
+
+                    var pickerValido = picker.valido;
+
+                    _setEstadoChip(
+                        'picker-estado',
+                        pickerValido
+                            ? 'VÁLIDO'
+                            : 'NO VÁLIDO',
+                        pickerValido
+                            ? 'estado-confirmado'
+                            : 'estado-ruido'
+                    );
+
+                    document.getElementById('picker-p').textContent =
+                        (pickerValido && picker.p_segundos != null)
+                            ? fmtValor(
+                                picker.p_segundos
+                            ) + ' s'
+                            : '--';
+
+                    document.getElementById('picker-prob-p').textContent =
+                        fmtProb(
+                            picker.prob_p
+                        );
+
+                    document.getElementById('picker-s').textContent =
+                        (pickerValido && picker.s_segundos != null)
+                            ? fmtValor(
+                                picker.s_segundos
+                            ) + ' s'
+                            : '--';
+
+                    document.getElementById('picker-prob-s').textContent =
+                        fmtProb(
+                            picker.prob_s
+                        );
+
+                    document.getElementById('picker-sp').textContent =
+                        (pickerValido && picker.sp_segundos != null)
+                            ? fmtValor(
+                                picker.sp_segundos
+                            ) + ' s'
+                            : '--';
+
+                    document.getElementById('picker-tiempo-p').textContent =
+                        fmtFechaUtc(
+                            picker.tiempo_p_utc
+                        );
+
+                    document.getElementById('picker-tiempo-s').textContent =
+                        fmtFechaUtc(
+                            picker.tiempo_s_utc
+                        );
+
+                })
+                .catch(function(error) {
+                    console.error(
+                        'Error consultando ' +
+                        '/api/ultimo-evento-multiestacion:',
+                        error
+                    );
+
+                    _renderUltimoEventoSinDatos();
+                });
+        }
+
+
+        function fmtEstadoClase(clasificacion) {
+
+            if (!clasificacion) {
+                return '';
+            }
+
+            var texto = String(
+                clasificacion
+            ).toUpperCase();
+
+            if (texto.indexOf('CONFIRMADO') !== -1) {
+                return 'estado-confirmado';
+            }
+
+            if (texto.indexOf('POSIBLE') !== -1) {
+                return 'estado-posible';
+            }
+
+            if (texto.indexOf('RUIDO') !== -1) {
+                return 'estado-ruido';
+            }
+
+            return '';
+        }
+
+
+        function fmtFechaISO(valor) {
+
+            if (
+                valor == null ||
+                valor === ''
+            ) {
+                return '--';
+            }
+
+            var texto = String(
+                valor
+            ).replace('Z', '').replace('T', ' ');
+
+            return texto.slice(0, 19) || '--';
+        }
+
+
+        function fmtBuffers(buffer) {
+
+            if (
+                buffer == null ||
+                typeof buffer !== 'object'
+            ) {
+                return 'Sin datos';
+            }
+
+            var canales = Object.keys(buffer);
+
+            if (canales.length === 0) {
+                return 'Sin datos';
+            }
+
+            var lineas = canales.map(function(canal) {
+
+                var duracion = buffer[canal];
+
+                if (
+                    duracion == null ||
+                    isNaN(Number(duracion))
+                ) {
+                    return canal + ': --';
+                }
+
+                return (
+                    canal + ': ' +
+                    Number(duracion).toFixed(2) + ' s'
+                );
+            });
+
+            return lineas.join('<br>');
+        }
+
+
+        var ESTACIONES_RED = {{ estaciones_red|tojson }};
+        var NOMBRES_ESTACIONES = {{ nombres_estaciones|tojson }};
+
+        function nombreEstacion(id) {
+            return NOMBRES_ESTACIONES[id] || id || '--';
+        }
+
+        function escaparNombreEstacion(texto) {
+            var elemento = document.createElement('span');
+            elemento.textContent = texto || '--';
+            return elemento.innerHTML;
+        }
+
+        function htmlNombreEstacion(id) {
+            return '<span class="multi-identidad">' +
+                '<strong class="multi-nombre">' + escaparNombreEstacion(nombreEstacion(id)) + '</strong>' +
+                '<span class="multi-id">' + escaparNombreEstacion(id) + '</span></span>';
+        }
+
+
+        function _htmlTarjetaEstacion(id, datos) {
+
+            var probSismo = '--';
+            var probRuido = '--';
+            var clasificacion = null;
+            var confirmacion = '--';
+            var eventosConfirmados = '--';
+            var ultimoFin = '--';
+            var buffers = 'Sin datos';
+
+            if (datos) {
+
+                if (datos.prob_sismo != null) {
+                    probSismo = fmtProb(datos.prob_sismo);
+                }
+
+                if (datos.prob_ruido != null) {
+                    probRuido = fmtProb(datos.prob_ruido);
+                }
+
+                clasificacion = datos.clasificacion || null;
+
+                if (datos.consecutivas != null) {
+                    confirmacion = (
+                        datos.consecutivas + ' / 3'
+                    );
+                }
+
+                if (datos.eventos_confirmados != null) {
+                    eventosConfirmados = (
+                        datos.eventos_confirmados
+                    );
+                }
+
+                if (datos.ultimo_fin) {
+                    ultimoFin = fmtFechaISO(
+                        datos.ultimo_fin
+                    );
+                }
+
+                if (
+                    datos.buffer != null &&
+                    Object.keys(datos.buffer).length > 0
+                ) {
+                    buffers = fmtBuffers(
+                        datos.buffer
+                    );
+                }
+            }
+
+            var recepcion = datos ? datos.estado_recepcion : 'ESPERANDO DATOS';
+            var recientes = !!(datos && datos.clasificacion_actual);
+            if (!recientes) {
+                clasificacion = null;
+                probSismo = '--';
+                probRuido = '--';
+                confirmacion = '--';
+            }
+            var estadoTexto = (
+                clasificacion || recepcion || 'ESPERANDO DATOS'
+            );
+
+            var claseChip = 'estado-posible';
+
+            if (clasificacion) {
+                claseChip = fmtEstadoClase(
+                    clasificacion
+                );
+            }
+
+            return (
+                '<article class="multi-tarjeta">' +
+
+                    '<div class="multi-tarjeta-cabecera">' +
+
+                        htmlNombreEstacion(id) +
+
+                        '<span class="multi-chip ' +
+                            claseChip +
+                        '">' +
+                            estadoTexto +
+                        '</span>' +
+
+                    '</div>' +
+
+                    '<div class="multi-meta">' +
+                        (datos && datos.pais ? datos.pais + ' · ' : '') +
+                        (datos && datos.validacion ? datos.validacion : '') + '</div>' +
+                    '<div class="multi-recepcion" ' +
+                        'title="Recepción reciente: todos los canales en 45 s. Datos actuales: hasta 90 s de antigüedad.">' +
+                        (recepcion || 'ESPERANDO DATOS') +
+                        (datos && datos.antiguedad_datos_seg != null
+                            ? ' · Antigüedad máxima: ' + Number(datos.antiguedad_datos_seg).toFixed(0) + ' s'
+                            : '') +
+                        (datos && datos.canales_faltantes && datos.canales_faltantes.length
+                            ? ' · Faltan: ' + datos.canales_faltantes.join(', ') : '') +
+                        (datos && datos.canales_sin_recepcion && datos.canales_sin_recepcion.length
+                            ? ' · Sin recepción: ' + datos.canales_sin_recepcion.join(', ') : '') +
+                    '</div>' +
+
+                    '<div class="multi-grid-campos">' +
+
+                        '<div class="multi-campo">' +
+                            '<span class="multi-label">' +
+                                'Prob. Sismo' +
+                            '</span>' +
+                            '<span class="multi-valor multi-valor-sismo">' +
+                                probSismo +
+                            '</span>' +
+                        '</div>' +
+
+                        '<div class="multi-campo">' +
+                            '<span class="multi-label">' +
+                                'Prob. Ruido' +
+                            '</span>' +
+                            '<span class="multi-valor multi-valor-ruido">' +
+                                probRuido +
+                            '</span>' +
+                        '</div>' +
+
+                        '<div class="multi-campo">' +
+                            '<span class="multi-label">' +
+                                'Confirmación' +
+                            '</span>' +
+                            '<span class="multi-valor">' +
+                                confirmacion +
+                            '</span>' +
+                        '</div>' +
+
+                        '<div class="multi-campo">' +
+                            '<span class="multi-label">' +
+                                'Eventos confirmados' +
+                            '</span>' +
+                            '<span class="multi-valor">' +
+                                eventosConfirmados +
+                            '</span>' +
+                        '</div>' +
+
+                        '<div class="multi-campo multi-campo-buffers">' +
+                            '<span class="multi-label">' +
+                                'Último dato UTC' +
+                            '</span>' +
+                            '<span class="multi-valor multi-valor-fecha">' +
+                                ultimoFin +
+                            '</span>' +
+                        '</div>' +
+
+                        '<div class="multi-campo multi-campo-buffers">' +
+                            '<span class="multi-label">' +
+                                'Buffers' +
+                            '</span>' +
+                            '<span class="multi-valor multi-valor-fecha">' +
+                                buffers +
+                            '</span>' +
+                        '</div>' +
+
+                    '</div>' +
+
+                '</article>'
+            );
+        }
+
+
+        function _renderRedMultiestacion(
+            estaciones,
+            modoEspera
+        ) {
+
+            var contenedor = document.getElementById(
+                'red-multiestacion'
+            );
+
+            if (!contenedor) {
+                return;
+            }
+
+            var html = ESTACIONES_RED.map(
+                function(id) {
+
+                    if (modoEspera) {
+
+                        return _htmlTarjetaEstacion(
+                            id,
+                            null
+                        );
+                    }
+
+                    return _htmlTarjetaEstacion(
+                        id,
+                        (estaciones || {})[id]
+                    );
+                }
+            ).join('');
+
+            contenedor.innerHTML = html;
+        }
+
+
+        function actualizarEstadoMultiestacion() {
+
+            var contenedor = document.getElementById(
+                'red-multiestacion'
+            );
+
+            
+            if (!contenedor) {
+                return;
+            }
+
+            var estadoEspera = function() {
+
+                _renderRedMultiestacion(
+                    null,
+                    true
+                );
+            };
+
+            fetch('/api/estado-multiestacion')
+                .then(function(response) {
+                    if (!response.ok) {
+                        throw new Error(
+                            'Error HTTP ' + response.status
+                        );
+                    }
+
+                    return response.json();
+                })
+                .then(function(data) {
+
+                    if (!data.available) {
+                        estadoEspera();
+                        return;
+                    }
+
+                    _renderRedMultiestacion(
+                        data.estaciones,
+                        false
+                    );
+                })
+                .catch(function(error) {
+                    console.error(
+                        'Error consultando ' +
+                        '/api/estado-multiestacion:',
+                        error
+                    );
+
+                    estadoEspera();
+                });
+        }
+
+
+        function fmtFechaHistorial(fechaUtc) {
+
+            if (
+                fechaUtc == null ||
+                fechaUtc === ''
+            ) {
+                return '--';
+            }
+
+            var texto = String(
+                fechaUtc
+            ).replace('Z', '').replace('T', ' ');
+
+            
+            var base = texto.split('.')[0];
+
+            return (
+                base.length >= 19
+                    ? base.slice(0, 19)
+                    : base
+            );
+        }
+
+
+        function _htmlFilaHistorial(fila) {
+
+            var probSismo = '--';
+            var probRuido = '--';
+            var confirmacion = '--';
+
+            if (fila.prob_sismo != null) {
+                probSismo = fmtProb(fila.prob_sismo);
+            }
+
+            if (fila.prob_ruido != null) {
+                probRuido = fmtProb(fila.prob_ruido);
+            }
+
+            var clasificacion = (
+                fila.clasificacion || ''
+            );
+
+            if (fila.consecutivas != null) {
+                confirmacion = (
+                    fila.consecutivas + '/3'
+                );
+            }
+
+            var claseEstado = '';
+
+            if (clasificacion) {
+                claseEstado = fmtEstadoClase(
+                    clasificacion
+                );
+            }
+
+            return (
+                '<tr>' +
+
+                    '<td>' +
+                        fmtFechaHistorial(
+                            fila.fecha_utc
+                        ) +
+                    '</td>' +
+
+                    '<td>' +
+                        htmlNombreEstacion(fila.id_estacion) +
+                    '</td>' +
+
+                    '<td>' +
+                        probSismo +
+                    '</td>' +
+
+                    '<td>' +
+                        probRuido +
+                    '</td>' +
+
+                    '<td>' +
+                        '<span class="' +
+                            claseEstado +
+                        '">' +
+                            (clasificacion || '--') +
+                        '</span>' +
+                    '</td>' +
+
+                    '<td>' +
+                        confirmacion +
+                    '</td>' +
+
+                '</tr>'
+            );
+        }
+
+
+        function actualizarHistorialMultiestacion() {
+
+            var tbody = document.getElementById(
+                'historial-body'
+            );
+
+            
+            if (!tbody) {
+                return;
+            }
+
+            var sinDatos = function(mensaje) {
+
+                tbody.innerHTML =
+                    '<tr>' +
+                        '<td colspan="6">' +
+                            mensaje +
+                        '</td>' +
+                    '</tr>';
+            };
+
+            fetch('/api/historial-multiestacion')
+                .then(function(response) {
+                    if (!response.ok) {
+                        throw new Error(
+                            'Error HTTP ' + response.status
+                        );
+                    }
+
+                    return response.json();
+                })
+                .then(function(data) {
+
+                    if (
+                        !data.available ||
+                        !data.historial ||
+                        data.historial.length === 0
+                    ) {
+                        sinDatos(
+                            'Sin historial multiestación disponible'
+                        );
+                        return;
+                    }
+
+                    
+                    var filas = (
+                        data.historial.slice(0, 10)
+                    );
+
+                    tbody.innerHTML = filas.map(
+                        _htmlFilaHistorial
+                    ).join('');
+                })
+                .catch(function(error) {
+                    console.error(
+                        'Error consultando ' +
+                        '/api/historial-multiestacion:',
+                        error
+                    );
+
+                    sinDatos(
+                        'Sin historial multiestación disponible'
+                    );
+                });
+        }
+
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            function() {
+                cargarUltimoEvento();
+
+                actualizarEstadoMultiestacion();
+                actualizarHistorialMultiestacion();
+
+                setInterval(
+                    function() {
+                        cargarUltimoEvento();
+
+                        actualizarEstadoMultiestacion();
+                        actualizarHistorialMultiestacion();
+                    },
+                    5000
+                );
+            }
+        );
+
+    </script>
+
+<script src="{{ url_for('static', filename='js/actualizacion_pronostico.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado - Sistema Inteligente de Análisis Sísmico</title>
+    {% include "_assets.html" %}
+</head>
+<body>
+    <!-- Navegación -->
+    {% set pagina = 'analizar' %}{% include "_nav.html" %}
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+        <section class="result-section">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <div class="result-card">
+                            <div class="card-header-custom">
+                                <h2 class="mb-0">Resultado de la detección</h2>
+                            </div>
+                            <div class="card-body-custom text-center">
+
+                                <div class="file-info">
+                                    <span class="file-label">Archivo:</span>
+                                    <span class="file-name-value">{{ archivo }}</span>
+                                </div>
+
+                                {% if resultado.status == 'ok' %}
+                                    <div class="detection-result">
+                                        <div class="result-icon success">
+                                            {% if resultado.clase == 'Sismo' %}
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                                            </svg>
+                                            {% else %}
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <circle cx="12" cy="12" r="10"/>
+                                                <line x1="16" y1="16" x2="8" y2="8"/>
+                                                <line x1="8" y1="16" x2="16" y2="8"/>
+                                            </svg>
+                                            {% endif %}
+                                        </div>
+
+                                        <h3 class="result-title mt-3">Clasificación del detector</h3>
+                                        <div class="detection-class {% if resultado.clase == 'Sismo' %}sismo{% else %}ruido{% endif %}">
+                                            {{ resultado.clase }}
+                                        </div>
+
+                                        <p>{{ resultado.resumen }}</p>
+                                        <p>{{ resultado.ventanas_sismo }} ventanas como sismo · {{ resultado.ventanas_ruido }} como ruido · {{ resultado.total_ventanas }} analizadas</p>
+                                        <p class="small">{{ resultado.criterio }}</p>
+                                        <div class="prob-bars">
+                                            <div class="prob-bar-group">
+                                                <div class="prob-label">
+                                                    <span>Salida máxima del detector para sismo</span>
+                                                    <span class="prob-value">{{ "%.1f"|format(resultado.probabilidad_sismo * 100) }}%</span>
+                                                </div>
+                                                <div class="prob-track">
+                                                    <div class="prob-fill sismo" style="width: {{ "%.1f"|format(resultado.probabilidad_sismo * 100) }}%"></div>
+                                                </div>
+                                            </div>
+                                            <div class="prob-bar-group">
+                                                <div class="prob-label">
+                                                    <span>Salida para ruido en esa misma ventana</span>
+                                                    <span class="prob-value">{{ "%.1f"|format(resultado.probabilidad_ruido * 100) }}%</span>
+                                                </div>
+                                                <div class="prob-track">
+                                                    <div class="prob-fill ruido" style="width: {{ "%.1f"|format(resultado.probabilidad_ruido * 100) }}%"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {% if resultado.metadata %}
+                                    <section class="text-start mt-4" aria-label="Preparación de la señal">
+                                        <h3 class="h5">Señal y preparación</h3>
+                                        <p>{{ resultado.metadata.formato }}{% if resultado.metadata.estacion %} · Estación {{ resultado.metadata.estacion }} — {{ resultado.metadata.nombre_estacion }}{% endif %}</p>
+                                        {% if resultado.metadata.frecuencia_original_hz %}
+                                        <p>{{ resultado.metadata.muestras_originales }} muestras por componente · {{ resultado.metadata.frecuencia_original_hz }} Hz originales → 100 Hz · {{ "%.2f"|format(resultado.metadata.duracion_segundos) }} segundos.</p>
+                                        <p>Orden de entrada: {{ resultado.metadata.orden_original }} → Orden del modelo: {{ resultado.metadata.orden_modelo }}.</p>
+                                        <p>Inicio del registro: {{ resultado.metadata.inicio_utc }} · Unidades: {{ resultado.metadata.unidades }}.</p>
+                                        {% endif %}
+                                        <p>{{ resultado.metadata.advertencia }}</p>
+                                        {% if resultado.metadata.cola_no_analizada_segundos > 0 %}<p>Quedan {{ "%.2f"|format(resultado.metadata.cola_no_analizada_segundos) }} segundos finales fuera de las ventanas completas. No se agregan datos para completarlos.</p>{% endif %}
+                                    </section>
+                                    <section class="text-start mt-4" aria-label="Clasificación por ventana">
+                                        <h3 class="h5">Sismo o ruido por ventana</h3>
+                                        <p>Los tiempos se cuentan desde el inicio del archivo. Las ventanas se superponen; no representan sismos distintos. Estas salidas no miden la precisión general del modelo.</p>
+                                        <div class="table-responsive">
+                                        <table class="table table-dark table-striped align-middle">
+                                            <thead><tr><th>Ventana</th><th>Inicio</th><th>Fin</th><th>Clasificación</th><th>Salida sismo</th><th>Salida ruido</th></tr></thead>
+                                            <tbody>{% for fila in resultado.ventanas %}<tr>
+                                                <td>{{ loop.index }}</td><td>{{ "%.2f"|format(fila.inicio_segundos) }} s</td><td>{{ "%.2f"|format(fila.fin_segundos) }} s</td>
+                                                <td>{{ fila.clase }}</td><td>{{ "%.2f"|format(fila.probabilidad_sismo * 100) }} %</td><td>{{ "%.2f"|format(fila.probabilidad_ruido * 100) }} %</td>
+                                            </tr>{% endfor %}</tbody>
+                                        </table></div>
+                                    </section>
+                                    {% endif %}
+
+                                {% elif resultado.status == 'error' %}
+                                    <div class="error-box">
+                                        <p class="mb-0">{{ resultado.mensaje }}</p>
+                                    </div>
+                                {% endif %}
+
+                                <div class="result-actions mt-4">
+                                    <a href="{{ url_for('analizar_get') }}" class="btn btn-seismic btn-lg px-5">
+                                        Analizar otra señal
+                                    </a>
+                                    <a href="{{ url_for('index') }}" class="btn btn-outline-seismic btn-lg px-5 ms-2">
+                                        Volver al inicio
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de página -->
+    {% include "_footer.html" %}
+
+    <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
