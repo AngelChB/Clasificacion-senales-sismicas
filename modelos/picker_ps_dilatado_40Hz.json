@@ -1,0 +1,37 @@
+{
+  "modelo": "CNN dilatada P/S 40 Hz",
+  "archivo": "picker_ps_dilatado_40Hz.keras",
+  "sha256": "edff04abfb1d6ba0b82fd86d81f5495a0d6c69ac9fa85d2cb4ff1fe17d894bdc",
+  "entrada_web": {
+    "hz": 100,
+    "shape": [
+      6000,
+      3
+    ],
+    "ventana_s": 60
+  },
+  "entrada_picker": {
+    "hz": 40,
+    "shape": [
+      2400,
+      3
+    ]
+  },
+  "preprocesamiento": "Quitar media por canal; highpass Butterworth 0.5 Hz orden 4 a 100 Hz; resample_poly 2/5 con antialias; normalización global con epsilon 1e-8.",
+  "salida": "2400 probabilidades P/S; índices a 40 Hz y tiempos en segundos desde inicio de ventana.",
+  "umbrales": {
+    "P": 0.5,
+    "S": 0.3
+  },
+  "detector_sismo_ruido": "Sin cambios: 100 Hz, mejor_modelo.keras, umbral 0.50.",
+  "resultados_desarrollo": {
+    "referencias": 4216,
+    "tolerancia_s": 0.5,
+    "P_porcentaje": 95.80170777988614,
+    "S_porcentaje": 93.07400379506642,
+    "sin_par": 111,
+    "marcas_P_incorrectas": 66,
+    "marcas_S_incorrectas": 181
+  },
+  "limitacion": "Datos ya consultados durante desarrollo; no validación externa. Frente a dilatado 30 Hz hay más aciertos y menos omisiones, pero 3 marcas P y 19 S equivocadas adicionales en prueba. No cumplió la regla original de no aumentar marcas equivocadas; se adopta por priorizar recuperación de señales."
+}
