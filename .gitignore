@@ -1,0 +1,16 @@
+# Entorno virtual y archivos de Python
+venv/
+__pycache__/
+*.pyc
+
+# Datos generados al usar la aplicación (la carpeta se conserva con .gitkeep)
+data/*
+!data/.gitkeep
+
+# Archivos subidos para analizar
+uploads/
+
+# Copias locales y de editor
+_diseno_anterior/
+.idea/
+.vscode/
