@@ -41,6 +41,15 @@ iniciar.bat
 
 `instalar.bat` crea el entorno virtual `venv` e instala `requirements.txt`. `iniciar.bat` arranca el servidor; cuando aparezca el mensaje `Running on...`, abre <http://127.0.0.1:5000>. La primera carga tarda porque TensorFlow se inicia al arrancar. El servidor escucha solo en tu equipo.
 
+## Pruebas
+
+```bat
+venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+venv\Scripts\python.exe -m pytest
+```
+
+Son 57 pruebas que no cargan los modelos ni usan internet, así que corren en unos 15 segundos. Cubren la regla de confirmación del detector (umbral 0,50 y tres ventanas seguidas), la preparación de la señal, la lectura de archivos del IGP, la asignación de sismos a zonas por latitud y el cálculo del pronóstico de Markov. Las pruebas del pronóstico trabajan en una carpeta temporal y no tocan tu `data/`.
+
 ## Datos que no vienen en el repositorio
 
 La carpeta `data/` se llena sola al usar la aplicación (historial, cachés y resultados). Dos módulos necesitan archivos que debes aportar tú:
@@ -56,15 +65,16 @@ servicios/          Detector, picker P/S, monitor multiestación, Markov, actual
 modelos/            Modelos .keras y configuración del picker
 templates/          Páginas HTML (Jinja2)
 static/             Estilos, JavaScript, mapa del Perú y librerías locales
+tests/              Pruebas automáticas (pytest)
 data/               Datos generados (no versionados)
 ```
 
 ## Tecnologías
 
-Python 3.12, Flask, TensorFlow/Keras, ObsPy, NumPy, SciPy, pandas, scikit-learn, Bootstrap 5 e IBM Plex (ambas incluidas en `static/vendor`).
+Python 3.12, Flask, TensorFlow/Keras, ObsPy, NumPy, SciPy, pandas, scikit-learn, pytest, Bootstrap 5 e IBM Plex (ambas incluidas en `static/vendor`).
 
 ## Limitaciones
 
 - Los modelos no se han evaluado de forma independiente en este repositorio; las salidas de cada ventana no miden la precisión general.
-- El pronóstico por zonas describe estados de actividad con una cadena de Markov; no predice sismos concretos.
+- El pronóstico por zonas describe estados de actividad con una cadena de Markov entrenada con 2011-2024; no predice sismos concretos. `servicios/markov_peru.py` imprime en consola una validación con 2025 (exactitud y puntaje de Brier) que no se guarda en ningún archivo.
 - Se probó solo en Windows.
